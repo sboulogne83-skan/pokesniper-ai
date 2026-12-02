@@ -1,5 +1,6 @@
 import streamlit as st
 import requests
+import re
 from bs4 import BeautifulSoup
 from datetime import datetime
 
