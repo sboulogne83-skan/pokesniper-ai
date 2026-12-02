@@ -4,6 +4,7 @@ import requests
 import re
 from bs4 import BeautifulSoup
 from datetime import datetime
+from urllib.parse import urlparse
 
 st.set_page_config(
     page_title="PokéSniper AI",
@@ -16,7 +17,7 @@ st.subheader("Surveillance des stocks Pokémon")
 
 st.info(
     "Assistant de veille Pokémon. "
-    "Aucun achat ne sera effectué automatiquement."
+    "Aucun achat automatique."
 )
 
 retailers = [
@@ -50,12 +51,12 @@ official_only = st.checkbox(
 )
 
 st.caption(
-    "Les vendeurs Marketplace doivent être exclus."
+    "Attention : le filtrage réel des vendeurs Marketplace "
+    "n'est pas encore programmé."
 )
 
 urls = st.text_area(
-    "Colle ici les liens des pages produits "
-    "(un lien par ligne)",
+    "Liens des produits (un par ligne)",
     placeholder="https://..."
 )
 
@@ -82,15 +83,34 @@ if st.button("🚀 Lancer la vérification", use_container_width=True):
             if not url:
                 continue
 
-            st.write("🔍 Vérification :", url)
+            st.divider()
+            st.write("🔍 Produit :", url)
+
+            st.link_button(
+                "🌐 Ouvrir la fiche produit",
+                url
+            )
 
             try:
+                parsed_url = urlparse(url)
+
+                if parsed_url.scheme not in ("http", "https"):
+                    st.error("Adresse web invalide.")
+                    continue
+
                 response = requests.get(
                     url,
                     headers={
-                        "User-Agent": "Mozilla/5.0"
+                        "User-Agent": (
+                            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                            "AppleWebKit/537.36 "
+                            "(KHTML, like Gecko) "
+                            "Chrome/131.0.0.0 Safari/537.36"
+                        ),
+                        "Accept-Language": "fr-FR,fr;q=0.9"
                     },
-                    timeout=15
+                    timeout=20,
+                    allow_redirects=True
                 )
 
                 response.raise_for_status()
@@ -105,12 +125,13 @@ if st.button("🚀 Lancer la vérification", use_container_width=True):
                     strip=True
                 ).lower()
 
+                st.success("Page accessible")
+
                 found = [
                     word for word in search_words
                     if word in page_text
                 ]
 
-                # Détection simple d'un prix en euros
                 price_matches = re.findall(
                     r"\b\d{1,4}(?:[.,]\d{2})?\s?€",
                     page_text
@@ -123,7 +144,7 @@ if st.button("🚀 Lancer la vérification", use_container_width=True):
                     )
                 else:
                     st.info(
-                        "Aucun prix en euros repéré sur cette page."
+                        "Aucun prix en euros repéré."
                     )
 
                 stock_words = [
@@ -140,8 +161,6 @@ if st.button("🚀 Lancer la vérification", use_container_width=True):
                     if word in page_text
                 ]
 
-                st.success("Page accessible")
-
                 if found:
                     st.write(
                         "Mots-clés trouvés : "
@@ -151,11 +170,13 @@ if st.button("🚀 Lancer la vérification", use_container_width=True):
                     st.warning("Aucun mot-clé trouvé.")
 
                 if stock_found:
-                    st.write("📦 Indications de disponibilité :")
+                    st.write(
+                        "📦 Indications de disponibilité :"
+                    )
                     st.write(", ".join(stock_found))
                 else:
                     st.warning(
-                        "Aucune indication de stock détectée."
+                        "Aucune indication de disponibilité détectée."
                     )
 
                 st.caption(
@@ -165,16 +186,19 @@ if st.button("🚀 Lancer la vérification", use_container_width=True):
                     )
                 )
 
-                st.link_button(
-                    "Voir le produit",
-                    url
+            except requests.RequestException as error:
+                st.warning(
+                    "Lecture automatique impossible. "
+                    "Le magasin peut bloquer les robots "
+                    "ou nécessiter JavaScript."
                 )
+                st.caption("Détail technique : " + str(error))
 
             except Exception as error:
-                st.error(
-                    "Impossible de vérifier cette page : "
-                    + str(error)
+                st.warning(
+                    "Une erreur est survenue pendant l'analyse."
                 )
+                st.caption(str(error))
 
 st.divider()
 
@@ -189,6 +213,7 @@ st.warning(
 st.caption("PokéSniper AI — Version prototype")
 
 st.divider()
+
 st.subheader("🔔 Notifications Samsung")
 
 if st.button("Tester ma notification"):
@@ -199,21 +224,23 @@ if st.button("Tester ma notification"):
             headers={"Title": "PokéSniper AI"},
             timeout=15
         )
+
         response.raise_for_status()
         st.success("Notification envoyée !")
 
     except requests.RequestException as error:
-        st.error(f"Erreur : {error}")
+        st.error("Erreur d'envoi : " + str(error))
 
 st.divider()
+
 st.subheader("🔎 Analyse des disponibilités")
 
 st.info(
-    "La détection dépend des informations "
-    "que chaque magasin affiche sur sa page."
+    "Certains magasins bloquent les lectures automatiques. "
+    "Dans ce cas, ouvre la fiche produit avec le bouton prévu."
 )
 
 st.caption(
-    "Les résultats doivent être vérifiés "
-    "sur le site du vendeur avant tout achat."
+    "Les prix et disponibilités détectés sont indicatifs. "
+    "Vérifie toujours les informations sur le site du vendeur."
 )
