@@ -1,4 +1,3 @@
-
 import streamlit as st
 import requests
 from bs4 import BeautifulSoup
@@ -55,8 +54,10 @@ if st.button("🚀 Lancer la vérification", use_container_width=True):
 
     if not product.strip():
         st.warning("Entre un nom de produit.")
+
     elif not urls.strip():
         st.warning("Ajoute au moins un lien de produit.")
+
     else:
         search_words = [
             word.strip().lower()
@@ -97,27 +98,21 @@ if st.button("🚀 Lancer la vérification", use_container_width=True):
                     word for word in search_words
                     if word in page_text
                 ]
-                  stock_words = [
-                      "en stock",
-                      "disponible",
-                      "ajouter au panier",
-                      "acheter",
-                      "épuisé",
-                      "indisponible"
-                  ]
 
-                  stock_found = [
-                      word for word in stock_words
-                      if word in page_text
-                  ]
+                stock_words = [
+                    "en stock",
+                    "disponible",
+                    "ajouter au panier",
+                    "acheter",
+                    "épuisé",
+                    "indisponible"
+                ]
 
-                  if stock_found:
-                      st.write("📦 Indications de disponibilité :")
-                      st.write(", ".join(stock_found))
-                  else:
-                      st.warning(
-                          "Aucune indication de stock détectée."
-                      )
+                stock_found = [
+                    word for word in stock_words
+                    if word in page_text
+                ]
+
                 st.success("Page accessible")
 
                 if found:
@@ -126,8 +121,14 @@ if st.button("🚀 Lancer la vérification", use_container_width=True):
                         + ", ".join(found)
                     )
                 else:
+                    st.warning("Aucun mot-clé trouvé.")
+
+                if stock_found:
+                    st.write("📦 Indications de disponibilité :")
+                    st.write(", ".join(stock_found))
+                else:
                     st.warning(
-                        "Aucun mot-clé trouvé."
+                        "Aucune indication de stock détectée."
                     )
 
                 st.caption(
@@ -173,6 +174,7 @@ if st.button("Tester ma notification"):
         )
         response.raise_for_status()
         st.success("Notification envoyée !")
+
     except requests.RequestException as error:
         st.error(f"Erreur : {error}")
 
