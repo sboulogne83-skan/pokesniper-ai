@@ -97,7 +97,27 @@ if st.button("🚀 Lancer la vérification", use_container_width=True):
                     word for word in search_words
                     if word in page_text
                 ]
+                  stock_words = [
+                      "en stock",
+                      "disponible",
+                      "ajouter au panier",
+                      "acheter",
+                      "épuisé",
+                      "indisponible"
+                  ]
 
+                  stock_found = [
+                      word for word in stock_words
+                      if word in page_text
+                  ]
+
+                  if stock_found:
+                      st.write("📦 Indications de disponibilité :")
+                      st.write(", ".join(stock_found))
+                  else:
+                      st.warning(
+                          "Aucune indication de stock détectée."
+                      )
                 st.success("Page accessible")
 
                 if found:
