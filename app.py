@@ -41,7 +41,14 @@ keywords = st.text_input(
 )
 
 st.header("🏬 Pages des magasins")
+official_only = st.checkbox(
+    "🏬 Uniquement les produits vendus directement par l'enseigne",
+    value=True
+)
 
+st.caption(
+    "Les vendeurs Marketplace doivent être exclus."
+)
 urls = st.text_area(
     "Colle ici les liens des pages produits "
     "(un lien par ligne)",
