@@ -155,3 +155,16 @@ if st.button("Tester ma notification"):
         st.success("Notification envoyée !")
     except requests.RequestException as error:
         st.error(f"Erreur : {error}")
+
+st.divider()
+st.subheader("🔎 Analyse des disponibilités")
+
+st.info(
+    "La détection dépend des informations "
+    "que chaque magasin affiche sur sa page."
+)
+
+st.caption(
+    "Les résultats doivent être vérifiés "
+    "sur le site du vendeur avant tout achat."
+)
