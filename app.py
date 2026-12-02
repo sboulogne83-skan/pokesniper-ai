@@ -106,6 +106,15 @@ if st.button("🚀 Lancer la vérification", use_container_width=True):
                     word for word in search_words
                     if word in page_text
                 ]
+                                price_matches = re.findall(
+                    r"\b\d{1,4}(?:[.,]\d{2})?\s?€",
+                    page_text
+                )
+
+                if price_matches:
+                    st.write("💶 Prix repéré :", price_matches[0])
+                else:
+                    st.info("Aucun prix en euros repéré sur cette page.")
 
                 stock_words = [
                     "en stock",
