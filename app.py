@@ -139,3 +139,19 @@ st.warning(
 )
 
 st.caption("PokéSniper AI — Version prototype")
+
+st.divider()
+st.subheader("🔔 Notifications Samsung")
+
+if st.button("Tester ma notification"):
+    try:
+        response = requests.post(
+            "https://ntfy.sh/pokesniper-fr-8mQ4vZ7pK2xN9cR6",
+            data="Test PokéSniper AI ! ⚡".encode("utf-8"),
+            headers={"Title": "PokéSniper AI"},
+            timeout=15
+        )
+        response.raise_for_status()
+        st.success("Notification envoyée !")
+    except requests.RequestException as error:
+        st.error(f"Erreur : {error}")
